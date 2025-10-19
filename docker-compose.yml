@@ -11,20 +11,23 @@ services:
     working_dir: /home/node/app/
     command: sh -c "yarn install && yarn dev"
     depends_on:
-      - mongo
+      - payload-db
     env_file:
       - .env
 
-  mongo:
-    image: mongo:latest
+  payload-db:
+    image: docker.io/library/postgres:17
     ports:
-      - '27017:27017'
-    command:
-      - --storageEngine=wiredTiger
+      - '5432:5432'
+    environment:
+      - POSTGRES_USER=${POSTGRES_USER:?POSTGRES_USER not set}
+      - POSTGRES_PASSWORD=${POSTGRES_PASSWORD:?POSTGRES_PASSWORD not set}
+      - POSTGRES_DB=${POSTGRES_DB:?POSTGRES_DB not set}
     volumes:
-      - data:/data/db
-    logging:
-      driver: none
+      - data:/data
+      - /etc/timezone:/etc/timezone:ro
+      - /etc/localtime:/etc/localtime:ro
+    restart: unless-stopped
 
 volumes:
   data:
